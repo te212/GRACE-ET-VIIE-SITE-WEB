@@ -1,0 +1,291 @@
+<!doctype html>
+
+<!--
+  Église Grâce & Vie — Starter website (single-file prototype)
+  -----------------------------------------------------------
+  - Copie ce fichier dans VSCode sous le nom `index.html`.
+  - Ouvre-le directement dans ton navigateur (double-clic) pour voir le site.
+  - Ce prototype est une application single-file (HTML + CSS + JS) pour commencer.
+
+  Fonctionnalités incluses :
+  - Page d'accueil, À propos, Programmes, Départements, Prédications, Galerie, Contact
+  - Mini-Admin (mot de passe simple) pour ajouter événements & prédications (stocké en localStorage)
+  - Formulaire contact qui ouvre un mailto: (tu peux remplacer par un backend plus tard)
+  - Section Dîmes & Offrandes : instructions mobile-money (placeholders)
+
+  NOTE DE SÉCURITÉ
+  - Le mini-admin utilise un mot de passe stocké côté client (JS). C'est uniquement pour prototype/local.
+  - Pour la production, tu devras installer un vrai backend sécurisé, base de données et hébergement.
+
+  Besoin que je transforme ceci en projet Node/WordPress ou que je fournisse des fichiers séparés ? Dis-le moi.
+--><html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Église Évangélique Grâce & Vie</title>
+  <meta name="description" content="Site officiel de l'Église Évangélique Grâce & Vie - annonces, prédications, événements, contact." />  <style>
+    /* Reset simple */
+    :root{--accent:#2b6cb0;--muted:#666}
+    *{box-sizing:border-box}
+    body{font-family:Segoe UI, Roboto, Arial, sans-serif;margin:0;color:#222;line-height:1.45}
+    header{background:linear-gradient(90deg,#1a365d,#2b6cb0);color:#fff;padding:18px}
+    .container{max-width:1000px;margin:18px auto;padding:0 16px}
+    nav{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+    nav a{color:#fff;text-decoration:none;padding:8px 12px;border-radius:8px}
+    nav a:hover{background:rgba(255,255,255,0.08)}
+    .hero{display:flex;gap:18px;align-items:center;justify-content:space-between;padding:30px 0}
+    .hero .left{max-width:640px}
+    h1{margin:6px 0;font-size:28px}
+    .btn{display:inline-block;padding:10px 14px;border-radius:8px;background:var(--accent);color:#fff;text-decoration:none}
+    section.card{background:#fff;border-radius:12px;padding:14px;margin-bottom:14px;box-shadow:0 6px 18px rgba(20,20,40,0.06)}
+    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+    footer{padding:20px;text-align:center;color:var(--muted)}
+    .small{font-size:0.9rem;color:var(--muted)}
+
+    /* Gallery */
+    .gallery{display:flex;flex-wrap:wrap;gap:8px}
+    .gallery img{width:calc(33.333% - 8px);border-radius:8px}
+
+    /* Forms */
+    input,textarea,select{width:100%;padding:10px;margin-top:6px;border:1px solid #ddd;border-radius:8px}
+    label{font-weight:600}
+
+    /* Admin modal */
+    .modal{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,0.45)}
+    .modal .panel{background:#fff;padding:16px;border-radius:10px;max-width:720px;width:100%}
+
+    /* Responsive tweaks */
+    @media (max-width:640px){h1{font-size:22px}.gallery img{width:calc(50% - 8px)}}
+  </style></head>
+<body>
+  <header>
+    <div class="container">
+      <nav>
+        <div style="font-weight:700">Église Grâce & Vie</div>
+        <div style="flex:1"></div>
+        <a href="#home">Accueil</a>
+        <a href="#about">À propos</a>
+        <a href="#programs">Programmes</a>
+        <a href="#departments">Départements</a>
+        <a href="#sermons">Prédications</a>
+        <a href="#gallery">Galerie</a>
+        <a href="#contact">Contact</a>
+        <a href="#donate" class="btn">Dîmes & Offrandes</a>
+        <a href="#admin" id="openAdmin" style="margin-left:8px;background:rgba(255,255,255,0.12);">Admin</a>
+      </nav>
+    </div>
+  </header>  <main class="container">
+    <section id="home" class="hero">
+      <div class="left">
+        <h1>Bienvenue à l'Église Évangélique Grâce & Vie</h1>
+        <p class="small">Un lieu de prière, d'adoration et de vie transformée — rejoins-nous pour nos cultes et activités.</p>
+        <p style="margin-top:12px"><a href="#programs" class="btn">Voir le programme</a></p>
+      </div>
+      <div class="right">
+        <img src="https://images.unsplash.com/photo-1516483638261-f4dbaf036963?auto=format&fit=crop&w=600&q=60" alt="église" style="width:260px;border-radius:8px;object-fit:cover;box-shadow:0 6px 18px rgba(20,20,40,0.08)">
+      </div>
+    </section><section id="about" class="card">
+  <h2>À propos</h2>
+  <p>Église Évangélique Grâce & Vie — notre mission est d'annoncer l'Évangile, former des disciples et servir la communauté.</p>
+  <p><strong>Pasteur Principal :</strong> MERLINE MALELI</p>
+  <p><strong>Adresse :</strong> Lubulbashi</p>
+  <p>Haut-Katanga</p><p>Golf plateau, Avenue Izam, Commune Annexe</p>
+</section>
+
+<section id="programs" class="card">
+  <h2>Programmes & horaires</h2>
+  <div id="eventsList" class="grid"></div>
+  <hr>
+  <h3>Programme type</h3>
+  <ul>
+    <li>Dimanche — Culte d'adoration : 9h00 à 11h30</li>
+    <li>Mercredi — culte et prière : 16h30 à 18h00</li>
+    <li>Vendredi — culte et prière : 16h30 à 18h00</li>
+  </ul>
+</section>
+
+<section id="departments" class="card">
+  <h2>Départements</h2>
+  <div class="grid">
+    <div>
+      <h3>Chorale</h3>
+      <p>Direction musicale, répétitions hebdomadaires.</p>
+    </div>
+    <div>
+      <h3>Enfants</h3>
+      <p>Programme enfant adapté et encadré.</p>
+    </div>
+    <div>
+      <h3>Intercession</h3>
+      <p>Equipe de prière disponible pour vos besoins.</p>
+    </div>
+  </div>
+</section>
+
+<section id="sermons" class="card">
+  <h2>Prédications récentes</h2>
+  <div id="sermonsList" class="grid"></div>
+</section>
+
+<section id="gallery" class="card">
+  <h2>Galerie</h2>
+  <div class="gallery" id="galleryGrid">
+    <img src="https://images.unsplash.com/photo-1504805572947-34fad45aed93?auto=format&fit=crop&w=800&q=60" alt="photo1">
+    <img src="https://images.unsplash.com/photo-1492684223066-81342ee5ff30?auto=format&fit=crop&w=800&q=60" alt="photo2">
+    <img src="https://images.unsplash.com/photo-1511988617509-a57c8a288659?auto=format&fit=crop&w=800&q=60" alt="photo3">
+  </div>
+</section>
+
+<section id="contact" class="card">
+  <h2>Contact & Demande de prière</h2>
+  <form id="contactForm">
+    <label>Nom</label>
+    <input type="text" id="c_name" required>
+    <label>Email</label>
+    <input type="email" id="c_email" required>
+    <label>Message / Besoin de prière</label>
+    <textarea id="c_message" rows="4" required></textarea>
+    <div style="margin-top:10px;display:flex;gap:8px">
+      <button type="submit" class="btn">Envoyer</button>
+      <button type="button" id="clearContact">Effacer</button>
+    </div>
+  </form>
+  <p class="small" style="margin-top:8px">Remarque : pour le prototype, le formulaire ouvrira votre client email. Pour l'envoi en ligne, configure un backend ou Formspree/Netlify Forms.</p>
+</section>
+
+<section id="donate" class="card">
+  <h2>Dîmes & Offrandes</h2>
+  <p>Tu peux donner via mobile money ou en personne à l'église.</p>
+  <p><strong>Mobile money (exemples) :</strong></p>
+  <ul>
+    <li>Vodacom M-Pesa : <em>Numéro / Compte</em> [remplacer par le numéro officiel]</li>
+    <li>Airtel Money : <em>Numéro / Compte</em> [remplacer par le numéro officiel]</li>
+  </ul>
+  <p class="small">Important : remplace les numéros par les comptes officiels de l'église avant publication.</p>
+</section>
+
+  </main>  <footer>
+    <div class="container small">
+      © Église Évangélique Grâce & Vie — Tous droits réservés.
+    </div>
+  </footer>  <!-- Admin modal -->  <div id="adminModal" class="modal">
+    <div class="panel">
+      <h3>Administration (prototype)</h3>
+      <p class="small">Mot de passe admin (prototype) : <strong>gracevie2025</strong></p><div style="display:flex;gap:12px;flex-wrap:wrap">
+    <div style="flex:1;min-width:260px">
+      <label>Ajouter un événement</label>
+      <input id="evt_title" placeholder="Titre">
+      <input id="evt_date" placeholder="Date (ex: Dimanche 23 Nov)">
+      <textarea id="evt_desc" rows="3" placeholder="Description"></textarea>
+      <button id="addEvent" class="btn" style="margin-top:8px">Ajouter l'événement</button>
+    </div>
+
+    <div style="flex:1;min-width:260px">
+      <label>Ajouter une prédication (titre + lien vidéo/audio)</label>
+      <input id="serm_title" placeholder="Titre de la prédication">
+      <input id="serm_link" placeholder="URL YouTube / fichier audio" >
+      <textarea id="serm_desc" rows="3" placeholder="Bref résumé"></textarea>
+      <button id="addSermon" class="btn" style="margin-top:8px">Ajouter prédication</button>
+    </div>
+  </div>
+
+  <div style="margin-top:12px;text-align:right">
+    <button id="closeAdmin">Fermer</button>
+  </div>
+</div>
+
+  </div>  <script>
+    // --- Données initiales (exemples) ---
+    const DEFAULT_EVENTS = [
+      {title:'Culte dominical', date:'Dimanche 9h00', desc:'Culte d\'adoration et prédication.'},
+      {title:'culte et prière : 16h30 à 18h00', date:'Mercredi 18h30', desc:'Étude biblique en groupe.'}
+    ];
+    const DEFAULT_SERMONS = [
+      {title:'Vivre par la foi', link:'#', desc:'Sermon sur la foi.'}
+    ];
+
+    // --- Utilitaires stockage local ---
+    function get(key, fallback){try{return JSON.parse(localStorage.getItem(key))||fallback}catch(e){return fallback}}
+    function set(key,val){localStorage.setItem(key,JSON.stringify(val))}
+
+    // initialiser si vide
+    if(!localStorage.getItem('eglise_events')) set('eglise_events', DEFAULT_EVENTS)
+    if(!localStorage.getItem('eglise_sermons')) set('eglise_sermons', DEFAULT_SERMONS)
+
+    // rendre événements
+    function renderEvents(){
+      const container = document.getElementById('eventsList');
+      container.innerHTML='';
+      const events = get('eglise_events',[])
+      events.forEach(ev=>{
+        const el = document.createElement('div');
+        el.innerHTML = `<strong>${ev.title}</strong><div class="small">${ev.date}</div><p>${ev.desc}</p>`;
+        container.appendChild(el);
+      })
+    }
+
+    function renderSermons(){
+      const container = document.getElementById('sermonsList');
+      container.innerHTML='';
+      const sermons = get('eglise_sermons',[])
+      sermons.forEach(s=>{
+        const el = document.createElement('div');
+        el.innerHTML = `<strong>${s.title}</strong><div class="small">${s.desc}</div><p><a href="${s.link}" target="_blank">Écouter / Voir</a></p>`;
+        container.appendChild(el);
+      })
+    }
+
+    // contact form (ouvre mailto pour prototype)
+    document.getElementById('contactForm').addEventListener('submit',function(e){
+      e.preventDefault();
+      const name = document.getElementById('c_name').value;
+      const email = document.getElementById('c_email').value;
+      const msg = document.getElementById('c_message').value;
+      const subject = encodeURIComponent('Demande de prière - ' + name);
+      const body = encodeURIComponent(msg + '\n\nContact: ' + name + ' - ' + email);
+      window.location.href = `mailto:tonemail@eglise.org?subject=${subject}&body=${body}`;
+    })
+    document.getElementById('clearContact').addEventListener('click',()=>{document.getElementById('c_name').value='';document.getElementById('c_email').value='';document.getElementById('c_message').value='';})
+
+    // Admin modal
+    const adminModal = document.getElementById('adminModal')
+    document.getElementById('openAdmin').addEventListener('click',()=>{
+      const pwd = prompt('Mot de passe admin (prototype) :')
+      if(pwd==='gracevie2025'){
+        adminModal.style.display='flex'
+      }else{alert('Mot de passe incorrect')}
+    })
+    document.getElementById('closeAdmin').addEventListener('click',()=>adminModal.style.display='none')
+
+    // Ajouter événement
+    document.getElementById('addEvent').addEventListener('click',()=>{
+      const title = document.getElementById('evt_title').value.trim();
+      const date = document.getElementById('evt_date').value.trim();
+      const desc = document.getElementById('evt_desc').value.trim();
+      if(!title || !date) return alert('Titre et date obligatoires')
+      const events = get('eglise_events',[])
+      events.unshift({title,date,desc})
+      set('eglise_events',events)
+      renderEvents()
+      document.getElementById('evt_title').value='';document.getElementById('evt_date').value='';document.getElementById('evt_desc').value='';
+    })
+
+    // Ajouter prédication
+    document.getElementById('addSermon').addEventListener('click',()=>{
+      const title = document.getElementById('serm_title').value.trim();
+      const link = document.getElementById('serm_link').value.trim()||'#';
+      const desc = document.getElementById('serm_desc').value.trim();
+      if(!title) return alert('Titre requis')
+      const sermons = get('eglise_sermons',[])
+      sermons.unshift({title,link,desc})
+      set('eglise_sermons',sermons)
+      renderSermons()
+      document.getElementById('serm_title').value='';document.getElementById('serm_link').value='';document.getElementById('serm_desc').value='';
+    })
+
+    // initial render
+    renderEvents(); renderSermons();
+
+    // tiny helper: prefill admin with sample images into gallery (localStorage not used for images in this prototype)
+  </script></body>
+</html>
